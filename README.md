@@ -1,10 +1,10 @@
 # Here and Now
 
-Here and Now is a minimalist mindfulness and breathwork application for Garmin smartwatches. The application provides straightforward tools for mental realignment, including guided breathing patterns and periodic haptic reminders, directly from your garmin.
+**Here and Now** is a minimalist mindfulness and breathwork application for Garmin smartwatches. The application provides straightforward interface for guided breathing patterns and periodic haptic reminders, directly from on your wrist.
 
-![](banner.png)
-
----
+<div align="center">
+  <img src="banner.png" alt="Logo">
+</div>
 
 ## Installation
 
@@ -13,8 +13,6 @@ Here and Now is a minimalist mindfulness and breathwork application for Garmin s
 Developers and users wishing to build from source can sideload the application directly. You must first install the Garmin Connect IQ SDK and configure Visual Studio Code with the official Garmin Monkey C extension. Clone this repository to your local machine and open the project workspace.
 
 Configure your developer key and build the project targeting your specific Garmin watch model to generate the executable file. Connect your watch to your computer via USB so it mounts as a mass storage device. Locate the compiled executable file in your project directory and copy it directly into the `GARMIN/APPS` folder on your watch. Disconnect the device safely, and the application will appear in your standard activities and apps list.
-
----
 
 ## Core Functionality
 
