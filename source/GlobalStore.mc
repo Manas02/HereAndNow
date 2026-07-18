@@ -90,6 +90,37 @@ class GlobalStore {
         Storage.setValue(KEY_LOG, on);
     }
 
+    // ---------------- "did a reminder just tap the wrist?" ----------------
+    //
+    // The background process can't show anything - it has no UI. So when
+    // it decides to buzz, it just records *when*. The foreground app then
+    // checks this the moment it becomes visible: if the buzz was recent
+    // enough that this counts as "the user looked because of it," it
+    // plays the breath once; otherwise it's just the ordinary home
+    // screen. This is the closest honest equivalent to "only animate if
+    // they're looking" that a closed-app background tap can offer.
+
+    static const KEY_LAST_TAP_EPOCH = "lastTapEpoch";
+    static const GLANCE_WINDOW_SECONDS = 20;
+
+    static function recordTap() {
+        Storage.setValue(KEY_LAST_TAP_EPOCH, Time.now().value());
+    }
+
+    // True if a tap happened recently enough to still count, and it
+    // hasn't been shown yet. Does not consume it - call consumeTap()
+    // once you've actually started the animation for it.
+    static function hasRecentUnseenTap() {
+        var v = Storage.getValue(KEY_LAST_TAP_EPOCH);
+        if (v == null) { return false; }
+        var age = Time.now().value() - v;
+        return (age >= 0) && (age <= GLANCE_WINDOW_SECONDS);
+    }
+
+    static function consumeTap() {
+        Storage.setValue(KEY_LAST_TAP_EPOCH, null);
+    }
+
     // True only when the device is actively recording an activity (a run,
     // ride, etc.). Unlike a bare getActivityInfo() null-check, this looks
     // at the activity timer so it isn't fooled by the always-present
@@ -124,6 +155,24 @@ class GlobalStore {
 
     static function getRanges(dayIndex) {
         return loadSchedule().get(dayIndex);
+    }
+
+    // Replaces one day's windows wholesale with a copy of another
+    // day's windows. Used by "Copy to other days" in the schedule
+    // editor - a deliberate overwrite, not a merge, so the result is
+    // always exactly what you'd expect from "make Tuesday look like
+    // Monday" rather than some accumulated mix of old and new.
+    static function copyDayRanges(sourceDayIndex, targetDayIndex) {
+        if (targetDayIndex == sourceDayIndex) { return; }
+        var schedule = loadSchedule();
+        var sourceRanges = schedule.get(sourceDayIndex);
+        var copy = [];
+        for (var i = 0; i < sourceRanges.size(); i++) {
+            var r = sourceRanges[i];
+            copy.add([r[0], r[1]]);
+        }
+        schedule[targetDayIndex] = copy;
+        saveSchedule(schedule);
     }
 
     // Add a [startSec, endSec] range to a day, kept sorted by start.
@@ -219,21 +268,49 @@ class GlobalStore {
             }
         }
 
-        // 2) Otherwise: earliest window start strictly after now,
-        //    scanning today through the next 7 days.
+        // 2) Otherwise: the earliest *reachable* window start strictly
+        //    after now, scanning today through the next 7 days.
+        //    "Reachable" matters: the platform won't wake us sooner
+        //    than the 5-minute floor, so a window that starts very
+        //    soon (or that is itself shorter than 5 minutes) can have
+        //    its wake-up pushed past the window's own end by the
+        //    floor. If we registered that anyway, the background
+        //    process would wake up after the window already closed,
+        //    buzz zero times, and silently move on to the next one -
+        //    the whole window would be missed with no visible sign
+        //    anything went wrong. So: collect every upcoming window,
+        //    earliest first, and pick the first one the floor doesn't
+        //    push us past.
+        var candidates = [];
         for (var d = 0; d <= 7; d++) {
             var dayIndex = (todayIndex + d) % 7;
             var ranges = schedule.get(dayIndex);
-            var best = null;
             for (var k = 0; k < ranges.size(); k++) {
                 var startSec = ranges[k][0];
                 if (d == 0 && startSec <= nowSec) { continue; }
-                var absSec = (d * 86400) + startSec;
-                if (best == null || absSec < best) { best = absSec; }
+                candidates.add([(d * 86400) + startSec, (d * 86400) + ranges[k][1]]);
             }
-            if (best != null) {
-                return clampToFloor(momentFromMidnight(best), now);
+        }
+        // Insertion sort by absolute start - at most a handful of
+        // windows across a week, so this is plenty fast.
+        for (var i = 1; i < candidates.size(); i++) {
+            var j = i;
+            while (j > 0 && candidates[j - 1][0] > candidates[j][0]) {
+                var tmp = candidates[j - 1];
+                candidates[j - 1] = candidates[j];
+                candidates[j] = tmp;
+                j--;
             }
+        }
+        for (var c = 0; c < candidates.size(); c++) {
+            var absStart = candidates[c][0];
+            var absEnd = candidates[c][1];
+            var wake = clampToFloor(momentFromMidnight(absStart), now);
+            if (wake.compare(momentFromMidnight(absEnd)) < 0) {
+                return wake;
+            }
+            // else: the floor would land us after this window has
+            // already ended - skip it, try the next candidate.
         }
 
         return null;

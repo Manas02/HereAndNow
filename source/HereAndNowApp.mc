@@ -4,6 +4,8 @@ using Toybox.Lang;
 
 class HereAndNowApp extends Application.AppBase {
 
+    var _homeView;
+
     function initialize() {
         AppBase.initialize();
     }
@@ -20,15 +22,22 @@ class HereAndNowApp extends Application.AppBase {
     }
 
     // Runs in the foreground app after the background service exits.
-    // Re-arm the next wake-up here too, and refresh any open screen.
+    // Re-arm the next wake-up here too. Also: if the home screen
+    // happens to already be open right now, show the breath
+    // immediately instead of waiting for the user to reopen the app -
+    // checkForPendingBreath() only actually starts it if that view is
+    // currently the visible one.
     function onBackgroundData(data) {
         GlobalStore.refreshBackground();
+        if (_homeView != null) {
+            _homeView.checkForPendingBreath();
+        }
         WatchUi.requestUpdate();
     }
 
     function getInitialView() {
-        var view = new HomeView();
-        return [view, new HomeDelegate(view)];
+        _homeView = new HomeView();
+        return [_homeView, new HomeDelegate(_homeView)];
     }
 
     function getServiceDelegate() {
