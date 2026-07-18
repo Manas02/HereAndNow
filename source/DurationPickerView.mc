@@ -40,6 +40,7 @@ class IntervalPickerDelegate extends WatchUi.PickerDelegate {
         var totalSeconds = (values[0] * 3600) + (values[1] * 60) + values[2];
         if (totalSeconds >= 1) {
             GlobalStore.setIntervalSeconds(totalSeconds);
+            GlobalStore.refreshBackground();
         }
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
         return true;

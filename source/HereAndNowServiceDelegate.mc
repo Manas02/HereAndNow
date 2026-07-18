@@ -20,6 +20,7 @@ class HereAndNowServiceDelegate extends System.ServiceDelegate {
             // Stay silent if an intentional workout is being recorded.
             if (!(GlobalStore.isSkipWorkoutEnabled() && GlobalStore.isRecordingActivity())) {
                 Utils.gentleTap();
+                GlobalStore.recordTap();
             }
         }
 

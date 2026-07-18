@@ -30,6 +30,9 @@ class DayRangesView extends WatchUi.Menu2 {
             Menu2.addItem(new WatchUi.MenuItem(label, "select to remove", i, {}));
         }
         Menu2.addItem(new WatchUi.MenuItem("+ Add window", null, :add, {}));
+        if (ranges.size() > 0) {
+            Menu2.addItem(new WatchUi.MenuItem("Copy to other days...", null, :copy, {}));
+        }
     }
 }
 
@@ -47,6 +50,9 @@ class DayRangesDelegate extends WatchUi.Menu2InputDelegate {
         if (id == :add) {
             var picker = new TimeOfDayPickerView("Start", 9 * 3600);
             WatchUi.pushView(picker, new StartTimeDelegate(_view.getDayIndex()), WatchUi.SLIDE_LEFT);
+        } else if (id == :copy) {
+            var copyView = new CopyDayView(_view.getDayIndex());
+            WatchUi.pushView(copyView, new CopyDayDelegate(copyView, _view), WatchUi.SLIDE_LEFT);
         } else {
             // id is the range index -> confirm delete.
             var conf = new WatchUi.Confirmation("Remove this window?");

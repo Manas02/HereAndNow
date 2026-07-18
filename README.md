@@ -8,11 +8,7 @@ Here and Now is a minimalist mindfulness and breathwork application for Garmin s
 
 ## Installation
 
-**Method 1: Connect IQ Store**
-
-The most straightforward way to use the application is to install it from the official Garmin Connect IQ Store. Open the Connect IQ app on your mobile device, search for "Here and Now", and tap install. Your Garmin watch will automatically install the application during its next synchronization cycle.
-
-**Method 2: Manual Compilation and Sideloading**
+**Manual Compilation and Sideloading**
 
 Developers and users wishing to build from source can sideload the application directly. You must first install the Garmin Connect IQ SDK and configure Visual Studio Code with the official Garmin Monkey C extension. Clone this repository to your local machine and open the project workspace.
 
@@ -27,3 +23,7 @@ The application operates as an independent activity on your device. The backgrou
 ![](hero.png)
 
 You can configure the interval duration for these reminders and select specific breathing patterns. Manual sessions can also be initiated at any time by pressing the start button on the home screen. If logging is enabled, completed breathing sessions are saved directly to Garmin Connect as a "Being Present" meditation activity.
+
+## Known Issues
+
+Scheduling background tasks is a known pain in garmin. I'm trying to figure it out. I will update the code once I know better.
