@@ -1,8 +1,3 @@
 bin/
 developer_key
 .DS_Store
-gen
-internal-mir
-mir
-*.prg
-HereAndNow.prg.debug.xml
