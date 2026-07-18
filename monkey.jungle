@@ -1,0 +1,7 @@
+project.manifest = manifest.xml
+
+# Standard source/resource roots. If your SDK version created a
+# device-specific jungle already, merge these lines into it instead
+# of overwriting it.
+base.sourcePath = source
+base.resourcePath = resources
